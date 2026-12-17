@@ -1,0 +1,15 @@
+[Unit]
+Description=Restaurar las reglas de cortafuegos guardadas con Bastión
+DefaultDependencies=no
+Before=network-pre.target docker.service
+Wants=network-pre.target
+After=local-fs.target
+ConditionPathExists=/etc/bastion/rules.v4
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/bastion-firewall/bastion-restore
+
+[Install]
+WantedBy=multi-user.target

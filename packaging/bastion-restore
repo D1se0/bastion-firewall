@@ -1,0 +1,10 @@
+#!/bin/sh
+# Restaura al arrancar las reglas guardadas desde Bastión.
+set -e
+DIR=${BASTION_DIR:-/etc/bastion}
+if grep -qsi '^ENABLED=yes' /etc/ufw/ufw.conf; then
+    echo "ufw está habilitado: no se restauran las reglas de Bastión."
+    exit 0
+fi
+if [ -s "$DIR/rules.v4" ]; then iptables-restore < "$DIR/rules.v4"; fi
+if [ -s "$DIR/rules.v6" ]; then ip6tables-restore < "$DIR/rules.v6"; fi

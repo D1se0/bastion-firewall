@@ -1,0 +1,108 @@
+name: Web de Bastión (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Solo lectura del código; el despliegue necesita escribir en Pages y pedir el token OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un único despliegue a la vez; si llega otro push, se cancela el anterior.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pruebas de la herramienta (validación de reglas, sin privilegios)
+        run: python3 -m unittest tests.test_rules -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Dependencias de la web
+        working-directory: website
+        run: npm ci
+      - name: Pruebas de la web (simulador, datos, buscador y cifras)
+        working-directory: website
+        run: npm test
+
+  build:
+    name: Construir
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Construir el paquete .deb que se ofrece para descargar
+        run: |
+          sh packaging/build-deb.sh
+          mkdir -p website/public/downloads
+          cp dist/*.deb website/public/downloads/
+          ls -l website/public/downloads
+      - name: Construir la web
+        working-directory: website
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Recorrido visual completo con un navegador real. No bloquea el despliegue:
+  # informa de regresiones sin impedir publicar un arreglo urgente.
+  e2e:
+    name: Prueba visual (informativa)
+    needs: check
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Construir y recorrer la web
+        working-directory: website
+        env:
+          CHROMIUM: /usr/bin/google-chrome
+          SHOTS: ${{ runner.temp }}/shots
+        run: |
+          npm ci
+          npm run build
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

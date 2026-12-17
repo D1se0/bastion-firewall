@@ -1,0 +1,30 @@
+{
+  "name": "bastion-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sitio de Bastión: documentación, demo interactiva y hoja de ruta.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/vollkorn": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

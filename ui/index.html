@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' qrc:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' qrc:">
+<title>Bastión</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<!-- ======================= PORTADA ======================= -->
+<section id="gate">
+  <div class="crest">
+    <svg viewBox="0 0 200 200" class="crest-svg">
+      <circle class="orbit o1" cx="100" cy="100" r="92"/>
+      <circle class="orbit o2" cx="100" cy="100" r="76"/>
+      <path class="shield-line" d="M100 38 150 57v38c0 33-20 54-50 65-30-11-50-32-50-65V57Z"/>
+      <path class="tower" d="M76 78h12v10h7V78h10v10h7V78h12v23h-10v31H86v-31H76Z"/>
+    </svg>
+  </div>
+  <h1 class="wordmark" aria-label="Bastión"><span>B</span><span>a</span><span>s</span><span>t</span><span>i</span><span>ó</span><span>n</span></h1>
+  <p class="tagline">Tu cortafuegos, vivo. Cada regla es una compuerta; cada paquete, una chispa de calor.</p>
+  <div class="portals">
+    <button class="portal real" data-mode="real">
+      <span class="ring"></span>
+      <b>Firewall real</b>
+      <small>Gestiona las reglas de este equipo.<br>Pedirá la contraseña de administrador.</small>
+    </button>
+    <button class="portal lab" data-mode="lab">
+      <span class="ring"></span>
+      <b>Laboratorio</b>
+      <small>Red aislada con tráfico de prueba.<br>Sin contraseña y sin riesgo.</small>
+    </button>
+  </div>
+  <p id="gate-status" role="status"></p>
+</section>
+
+<!-- ======================= APLICACIÓN ======================= -->
+<div id="app" hidden>
+  <nav id="rail">
+    <div class="rail-logo" title="Bastión"><svg viewBox="0 0 40 40"><path d="M20 4 34 9v11c0 9-6 14-14 17C12 34 6 29 6 20V9Z"/></svg></div>
+    <div class="rail-marker"></div>
+    <button data-view="conduit" class="on" title="Conducto: las reglas (1)">
+      <svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M6 12h9M6 17h12"/></svg><span>Conducto</span></button>
+    <button data-view="radar" title="Radar: puertos a la escucha (2)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 6"/></svg><span>Radar</span></button>
+    <button data-view="chronicle" title="Crónica: historial y deshacer (3)">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2"/></svg><span>Crónica</span></button>
+    <button data-view="settings" title="Ajustes (4)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4 12H1M23 12h-3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Ajustes</span></button>
+    <button id="exit" title="Volver a la portada">
+      <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Salir</span></button>
+  </nav>
+
+  <header id="hud">
+    <div class="brand">
+      <strong>Bastión</strong>
+      <small id="mode-badge">—</small>
+    </div>
+    <div class="seg" id="backend-seg">
+      <button data-v="iptables" class="on">iptables</button><button data-v="ufw">ufw</button>
+    </div>
+    <div class="seg" id="family-seg">
+      <button data-v="v4" class="on">IPv4</button><button data-v="v6">IPv6</button>
+    </div>
+    <label class="pick" id="table-pick">tabla
+      <select id="table-select"><option>filter</option><option>nat</option><option>mangle</option><option>raw</option></select>
+    </label>
+    <div class="meter" title="Paquetes por segundo en la cadena visible (contadores reales)">
+      <canvas id="spark" width="180" height="44"></canvas>
+      <div><b id="pps">0</b><small>paq/s</small></div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-undo" class="ghost" title="Deshacer (Ctrl+Z)" disabled>↶ Deshacer</button>
+      <button id="btn-bunker" class="danger" title="Cierra la entrada salvo conexiones ya abiertas">◈ Búnker</button>
+      <button id="btn-new" class="primary" title="Nueva regla (N)">+ Nueva regla</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section id="view-conduit" class="view on">
+      <div id="chains" role="tablist"></div>
+      <div id="notice" hidden></div>
+      <div class="conduit-wrap">
+        <canvas id="flow"></canvas>
+        <div id="conduit" tabindex="-1">
+          <div class="portal-node source"><i></i><div><b id="source-title">Origen</b><small id="source-sub"></small></div></div>
+          <div id="rules"></div>
+          <button id="add-slot" class="add-slot">+ Forjar una compuerta aquí</button>
+          <div id="verdict-gate"></div>
+          <div id="chain-tools"></div>
+        </div>
+        <div id="void"><div class="swirl"></div><span>Suelta aquí para destruir</span></div>
+      </div>
+    </section>
+
+    <section id="view-radar" class="view">
+      <div class="radar-box"><canvas id="radar"></canvas></div>
+      <aside class="radar-list">
+        <h2>Puertos a la escucha</h2>
+        <p class="hint">Simulado con tus reglas actuales, como si llegara una conexión nueva desde fuera.</p>
+        <div id="ports"></div>
+      </aside>
+    </section>
+
+    <section id="view-chronicle" class="view">
+      <h2>Crónica de cambios</h2>
+      <p class="hint">Todo lo que has hecho en esta sesión. Se deshace en orden, del más reciente al más antiguo.</p>
+      <ol id="timeline"></ol>
+    </section>
+
+    <section id="view-settings" class="view">
+      <h2>Ajustes</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Red de seguridad</h3>
+          <p>Si un cambio puede bloquearte, se revierte solo salvo que lo confirmes a tiempo.</p>
+          <div class="seg" id="guard-seg"><button data-v="0">Off</button><button data-v="10">10 s</button><button data-v="20">20 s</button><button data-v="60">60 s</button></div>
+        </div>
+        <div class="card">
+          <h3>Ambiente</h3>
+          <label class="switch"><input type="checkbox" id="opt-calm"><i></i> Modo calma (menos animación, menos CPU)</label>
+          <label class="switch"><input type="checkbox" id="opt-sound"><i></i> Sonidos</label>
+        </div>
+        <div class="card" id="persist-card">
+          <h3>Permanencia</h3>
+          <p id="persist-text">Las reglas de iptables se pierden al reiniciar.</p>
+          <button id="btn-persist" class="primary">Guardar para el arranque</button>
+          <button id="btn-unpersist" class="ghost">Olvidar</button>
+        </div>
+        <div class="card">
+          <h3>Exportar</h3>
+          <p>Volcado completo en formato <code>iptables-save</code>.</p>
+          <button id="btn-export" class="primary">Guardar en un archivo…</button>
+          <button id="btn-export-copy" class="ghost">Copiar</button>
+        </div>
+        <div class="card">
+          <h3>Atajos</h3>
+          <p><kbd>N</kbd> nueva · <kbd>E</kbd> editar · <kbd>Supr</kbd> borrar<br><kbd>Alt</kbd>+<kbd>↑↓</kbd> mover · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer<br><kbd>1</kbd>–<kbd>4</kbd> vistas · <kbd>T</kbd> terminal</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="side">
+    <div class="side-tabs"><button data-tab="probe" class="on">Sonda</button><button data-tab="detail">Detalle</button></div>
+    <form id="probe" class="tab on" autocomplete="off">
+      <p class="hint">Lanza un paquete imaginario y mira qué compuerta lo atrapa. No envía nada a la red.</p>
+      <div class="row">
+        <label>Protocolo<select name="proto"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="icmp">ICMP (ping)</option></select></label>
+        <label>Puerto destino<input name="dport" inputmode="numeric" value="22"></label>
+      </div>
+      <label>IP de origen<input name="src" placeholder="203.0.113.7" value="203.0.113.7"></label>
+      <div class="row">
+        <label>Interfaz<select name="iface"></select></label>
+        <label>Conexión<select name="state"><option value="NEW">nueva</option><option value="ESTABLISHED">ya abierta</option><option value="RELATED">relacionada</option><option value="INVALID">inválida</option></select></label>
+      </div>
+      <button class="primary wide">➤ Lanzar sonda</button>
+      <div id="probe-result"></div>
+    </form>
+    <div id="detail" class="tab"><p class="hint">Selecciona una compuerta para ver sus entrañas.</p></div>
+  </aside>
+
+  <footer id="term">
+    <button id="term-bar" title="Mostrar u ocultar la terminal (T)">
+      <span class="dot"></span><span class="label">Transmisión</span>
+      <code id="term-last">Esperando órdenes…</code><span class="chev">▲</span>
+    </button>
+    <div class="term-tools">
+      <label class="switch"><input type="checkbox" id="opt-reads"><i></i> ver también las lecturas</label>
+      <button id="term-copy" class="ghost">Copiar comandos</button>
+      <button id="term-clear" class="ghost">Limpiar</button>
+    </div>
+    <div id="term-body"></div>
+  </footer>
+</div>
+
+<div id="forge" class="overlay" hidden></div>
+<div id="modal" class="overlay" hidden></div>
+<div id="guard" hidden>
+  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="arc" id="guard-arc" cx="32" cy="32" r="27"/></svg>
+  <b id="guard-count">20</b>
+  <div class="guard-text"><strong>¿Sigues ahí?</strong><span id="guard-label"></span><small>Si no confirmas, se deshace solo.</small></div>
+  <button id="guard-keep" class="primary">Mantener cambio</button>
+  <button id="guard-revert" class="ghost">Deshacer ya</button>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<canvas id="sparks"></canvas>
+
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/conduit.js"></script>
+<script src="js/forge.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

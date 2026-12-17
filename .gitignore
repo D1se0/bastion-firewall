@@ -1,0 +1,19 @@
+# dependencias y compilados
+node_modules/
+website/dist/
+website/tests/out/
+__pycache__/
+*.pyc
+
+# el .deb se construye en CI (y localmente con packaging/build-deb.sh)
+dist/
+website/public/downloads/
+
+# claves y secretos: JAMÁS al repositorio
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+bastion_deploy*
+.env
+.env.*

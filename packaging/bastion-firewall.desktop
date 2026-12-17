@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Bastión
+GenericName=Cortafuegos gráfico
+Comment=Gestiona reglas de iptables y ufw de forma visual
+Exec=bastion-firewall
+Icon=bastion-firewall
+Terminal=false
+Categories=System;Security;
+Keywords=firewall;cortafuegos;iptables;ufw;reglas;
+StartupWMClass=Bastión
