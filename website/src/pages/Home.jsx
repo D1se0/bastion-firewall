@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, Reorder, motion, useDragControls, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import Crest from '../components/Crest.jsx';
@@ -20,12 +20,12 @@ function Title() {
       {lines.map((line, li) => (
         <span className="line" key={li} aria-hidden="true">
           {line.map((w, wi) => (
-            <span className="word" key={wi}>
+            <Fragment key={wi}><span className="word">
               {[...w].map((ch, ci) => (
                 <motion.span key={ci} className={'ch' + (li === 1 && wi === 2 ? ' hot' : '')} initial={{ y: '110%', rotate: 8, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }}
                   transition={{ duration: .8, ease, delay: .15 + (n++) * .035 }}>{ch}</motion.span>
               ))}
-            </span>
+            </span>{' '}</Fragment>
           ))}
         </span>
       ))}

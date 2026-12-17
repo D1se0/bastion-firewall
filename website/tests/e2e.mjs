@@ -50,6 +50,7 @@ try {
   let page = await newPage();
   await goto(page);
   ok((await page.title()).includes('Bastión'), 'título de la pestaña');
+  ok((await page.locator('.hero-title').evaluate(e => e.textContent)).trim().replace(/\s+/g, ' ') === 'Tu cortafuegos, por fin vivo.', 'el título conserva los espacios entre palabras');
   ok(await page.locator('h1.hero-title').isVisible(), 'título del héroe visible');
   ok((await page.locator('.hero-title .ch').count()) > 20, 'título animado letra a letra');
   await sleep(1800);
