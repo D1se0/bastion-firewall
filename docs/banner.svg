@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Bastión: tu cortafuegos, vivo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26231f"/><stop offset="1" stop-color="#171614"/></linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".35" r=".6"><stop offset="0" stop-color="#d97757" stop-opacity=".34"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4c3a3"/><stop offset=".55" stop-color="#d97757"/><stop offset="1" stop-color="#a8472a"/></linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eba784" stop-opacity="0"/><stop offset="1" stop-color="#eba784" stop-opacity=".9"/></linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+    <clipPath id="card"><rect width="1280" height="400" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="400" fill="url(#bg)"/>
+    <rect width="1280" height="400" fill="url(#glow)"/>
+    <!-- polvo de estrellas -->
+    <g fill="#f0dcc4">
+      <circle cx="90" cy="60" r="1.6" opacity=".5"><animate attributeName="opacity" values=".15;.7;.15" dur="4s" repeatCount="indefinite"/></circle>
+      <circle cx="310" cy="330" r="1.3" opacity=".4"><animate attributeName="opacity" values=".6;.1;.6" dur="5s" repeatCount="indefinite"/></circle>
+      <circle cx="560" cy="48" r="1.5" opacity=".4"><animate attributeName="opacity" values=".1;.6;.1" dur="6s" repeatCount="indefinite"/></circle>
+      <circle cx="700" cy="350" r="1.4" opacity=".4"><animate attributeName="opacity" values=".5;.1;.5" dur="4.5s" repeatCount="indefinite"/></circle>
+      <circle cx="1180" cy="60" r="1.6" opacity=".4"><animate attributeName="opacity" values=".1;.7;.1" dur="5.5s" repeatCount="indefinite"/></circle>
+      <circle cx="1230" cy="330" r="1.3" opacity=".4"><animate attributeName="opacity" values=".6;.1;.6" dur="3.8s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <!-- texto -->
+    <g font-family="Vollkorn, 'Iowan Old Style', Georgia, 'Times New Roman', serif">
+      <text x="72" y="104" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="15" letter-spacing="3.5" fill="#d97757">IPTABLES  ·  UFW  ·  LINUX</text>
+      <text x="68" y="198" font-size="104" font-weight="700" fill="#f4efe6" letter-spacing="-2">Bastión</text>
+      <text x="72" y="254" font-size="34" font-style="italic" fill="#eba784">tu cortafuegos, por fin vivo.</text>
+    </g>
+    <g font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="19" fill="#a59c8e">
+      <text x="72" y="304">Reglas como compuertas que se arrastran · sonda de paquetes</text>
+      <text x="72" y="332">red de seguridad que se deshace sola · cada comando a la vista</text>
+    </g>
+
+    <!-- conducto con compuertas -->
+    <g transform="translate(860 0)">
+      <line x1="60" y1="40" x2="60" y2="360" stroke="#3a3835" stroke-width="3" stroke-linecap="round"/>
+      <g font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="13">
+        <g>
+          <rect x="84" y="62" width="300" height="46" rx="13" fill="#2b2a27" stroke="#3a3835"/>
+          <circle cx="60" cy="85" r="6" fill="#1b1a18" stroke="#4a4743" stroke-width="2"/>
+          <text x="104" y="90" fill="#d8d0c3">-p tcp --dport 22</text>
+          <rect x="300" y="75" width="68" height="20" rx="6" fill="#93c48f" fill-opacity=".16"/><text x="334" y="90" fill="#93c48f" text-anchor="middle" font-weight="700">ACCEPT</text>
+        </g>
+        <g>
+          <rect x="84" y="128" width="300" height="46" rx="13" fill="#2b2a27" stroke="#3a3835"/>
+          <circle cx="60" cy="151" r="6" fill="#1b1a18" stroke="#4a4743" stroke-width="2"/>
+          <text x="104" y="156" fill="#d8d0c3">-s 203.0.113.9</text>
+          <rect x="316" y="141" width="52" height="20" rx="6" fill="#e5646e" fill-opacity=".16"/><text x="342" y="156" fill="#e5646e" text-anchor="middle" font-weight="700">DROP</text>
+        </g>
+        <g>
+          <rect x="84" y="194" width="300" height="46" rx="13" fill="#2b2a27" stroke="#3a3835"/>
+          <circle cx="60" cy="217" r="6" fill="#1b1a18" stroke="#4a4743" stroke-width="2"/>
+          <text x="104" y="222" fill="#d8d0c3">-p tcp --dport 3306</text>
+          <rect x="294" y="207" width="74" height="20" rx="6" fill="#e8ae58" fill-opacity=".16"/><text x="331" y="222" fill="#e8ae58" text-anchor="middle" font-weight="700">REJECT</text>
+        </g>
+        <g>
+          <rect x="84" y="260" width="300" height="46" rx="13" fill="none" stroke="#4a4743" stroke-dasharray="5 5"/>
+          <text x="104" y="288" fill="#7d756a">política</text>
+          <text x="368" y="288" fill="#e5646e" text-anchor="end" font-weight="700">DROP</text>
+        </g>
+      </g>
+      <!-- cometa que cae y ilumina la regla 3 -->
+      <rect x="84" y="194" width="300" height="46" rx="13" fill="none" stroke="#e8ae58" stroke-width="2" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.5;.58;.9;1" dur="5s" repeatCount="indefinite"/>
+      </rect>
+      <g>
+        <rect x="57.5" y="-40" width="5" height="48" rx="2.5" fill="url(#tail)"/>
+        <circle cx="60" cy="10" r="8" fill="#eba784"/><circle cx="60" cy="10" r="14" fill="#eba784" opacity=".35" filter="url(#blur)"/>
+        <animateTransform attributeName="transform" type="translate" values="0 40; 0 40; 0 207; 0 207" keyTimes="0;.06;.56;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1; .5 0 .3 1; 0 0 1 1"/>
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.56;.62;1" dur="5s" repeatCount="indefinite"/>
+      </g>
+      <!-- sello -->
+      <g opacity="0" transform="rotate(-6 330 205)">
+        <rect x="262" y="182" width="136" height="38" rx="9" fill="#171614" stroke="#e8ae58" stroke-width="3"/>
+        <text x="330" y="208" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="800" letter-spacing="2" fill="#e8ae58">REBOTADO</text>
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.58;.62;.9;1" dur="5s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- escudo -->
+    <g transform="translate(1176 318) scale(.5)">
+      <path d="M60 8 L104 24 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V24 Z" fill="none" stroke="url(#clay)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M36 44 H84" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M36 60 H84" stroke="#eba784" stroke-width="5" stroke-linecap="round"/>
+      <path d="M36 76 H66" stroke="#d97757" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <rect x=".75" y=".75" width="1278.5" height="398.5" rx="27.5" fill="none" stroke="#3a3835" stroke-width="1.5"/>
+  </g>
+</svg>
