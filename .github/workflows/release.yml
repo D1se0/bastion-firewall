@@ -1,0 +1,31 @@
+name: Release
+
+# Se publica al subir una etiqueta v*, p. ej.:  git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: La etiqueta debe coincidir con la versión del paquete
+        run: |
+          V=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' bastion/__init__.py)
+          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "Etiqueta ${GITHUB_REF_NAME} != versión v$V"; exit 1; }
+          test -f "docs/releases/${GITHUB_REF_NAME}.md" || { echo "Falta docs/releases/${GITHUB_REF_NAME}.md"; exit 1; }
+      - run: python3 -m unittest tests.test_rules
+      - name: Construir el .deb
+        run: sh packaging/build-deb.sh
+      - name: Publicar la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          sha256sum *.deb | tee SHA256SUMS
+          { cat "../docs/releases/${GITHUB_REF_NAME}.md"; printf '\n### Verificar la descarga\n\n```\n'; cat SHA256SUMS; printf '```\n'; } > /tmp/notes.md
+          gh release create "${GITHUB_REF_NAME}" *.deb SHA256SUMS --title "Bastión ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag
